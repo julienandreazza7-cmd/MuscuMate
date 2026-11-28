@@ -427,7 +427,7 @@ function picto(ex,s,key){const k=PICTOS[key]?key:pictoOf(ex);const c=ex?colorOf(
 
 /* ---------- État et sauvegarde ---------- */
 const DEFSET=()=>({rest:60,warmRest:45,beep:true,vib:true,warmup:true,sets:3,rmin:8,rmax:12,listIcon:'machine',theme:'auto',wake:true,bw:75,metro:false,tempo:'2-0-2',snd:'bip',vol:'2',notif:false,rir:true});
-const PCOLORS=['#0A66D8','#E8457A','#12A594','#FF6B2C','#8B5CF6','#E08A00','#0EA5E9','#65A30D','#D70015','#636366'];
+const PCOLORS=['#0A66D8','#E8457A','#12A594','#FF6B2C','#8B5CF6','#E08A00','#0EA5E9','#65A30D','#D70015','#636366','#0B5D3B'];
 const newPD=()=>({programs:[],maxes:{},active:null,favs:[],exSet:{},set:DEFSET(),autoGroups:false,goals:[]});
 const defaults=()=>({v:2,updated:0,exercises:[],profiles:[{id:'p1',name:'Moi',color:'#0A66D8'}],cur:'p1',pd:{p1:newPD()}});
 const STANDALONE=!(window.claude&&window.claude.use);
@@ -1014,14 +1014,24 @@ function headProfile(Sh,up,face,cls){const u=dir(up),f=dir(up-face*Math.PI/2);co
 /* ----- Vue de face (assis) ----- */
 function frontBody(sh,hands,act,opt){opt=opt||{};const fu=opt.fu||L.uarm,ff=opt.ff||L.farm;opt=opt||{};const g=[];const sy=50-sh;const reg=(m,poly,c)=>{const a=act&&act[m]||0;return '<path d="'+smooth(poly,true)+'" class="'+(c||'mus')+'"'+(a?' style="fill:'+ORANGE+';fill-opacity:'+(.35+.6*a).toFixed(2)+'"':'')+'/>'};
   const M=(f)=>[f,f.map(p=>P(-p.x,p.y)).reverse()];
-  /* jambes assises vues de face : cuisses en raccourci vers nous, tibias vers le sol */
-  [-1,1].forEach(s=>{const Hj=P(9*s,-1),K=P(12*s,-14),A=P(11*s,-56);
+  /* jambes vues de face : assises (cuisses en raccourci) ou debout ; opt.kx écarte les genoux */
+  [-1,1].forEach(s=>{
+    if(opt.stand){const Hj=P(9*s,-2),K=P(10.5*s,-44),A=P(10*s,-84);
+      const th=limb(Hj,K,[[0,8.4],[.3,7.8],[.7,6.2],[1,5]],[[0,8],[.3,7.4],[.7,6],[1,5]]),sh2=limb(K,A,[[0,5.6],[.2,6.4],[.45,5.4],[.8,3.3],[1,2.8]],[[0,5.4],[.2,6],[.45,5],[.8,3.1],[1,2.8]]);
+      g.push('<path class="sk" d="'+smooth(sh2.outline(),true)+'"/><path class="mus" d="'+smooth(sh2.region(-s,.08,.6,.2),true)+'"/>');
+      g.push('<path class="sk" d="'+smooth([P(10*s,-83),P(15*s,-86),P(14*s,-89),P(6*s,-89),P(5.5*s,-86)],true)+'"/>');
+      g.push('<path class="sk" d="'+smooth(th.outline(),true)+'"/>'+reg('quad',th.region(-s,.12,.9,.05))+reg('add',th.region(s,.05,.45,.1))+reg('abd',[P(14*s,2),P(17.5*s,-3),P(16*s,-9),P(12.5*s,-4)]));
+      g.push('<ellipse cx="'+X(K).toFixed(1)+'" cy="'+Y(K).toFixed(1)+'" rx="'+(3.6*S).toFixed(1)+'" ry="'+(3.8*S).toFixed(1)+'" class="knee"/>');return}
+    const kx=opt.kx||12,dx=(kx-12)*s;const T=p=>P(p.x+dx*Math.max(0,Math.min(1,(2-p.y)/16)),p.y);
+    const K=P(kx*s,-14),A=P(kx*s-s,-56);
     const sh2=limb(K,A,[[0,6],[.2,6.6],[.45,5.6],[.8,3.4],[1,2.8]],[[0,5.6],[.2,6],[.45,5.2],[.8,3.2],[1,2.8]]);
     g.push('<path class="sk" d="'+smooth(sh2.outline(),true)+'"/>'+'<path class="mus" d="'+smooth(sh2.region(-s,.08,.6,.2),true)+'"/>');
-    g.push('<path class="sk" d="'+smooth([P(11*s,-55),P(15*s,-58),P(14*s,-62),P(7*s,-62),P(6.5*s,-58)],true)+'"/>');
-    const q=[P(3*s,2),P(16.5*s,1),P(19*s,-6),P(18*s,-13),P(12*s,-19),P(6*s,-16),P(3.5*s,-8)];g.push('<path class="sk" d="'+smooth(q,true)+'"/>');
-    g.push(reg('quad',[P(5*s,-2),P(16*s,-3),P(17.5*s,-9),P(14*s,-14),P(8*s,-13),P(5*s,-8)]));
-    g.push('<ellipse cx="'+X(P(12*s,-15)).toFixed(1)+'" cy="'+Y(P(12*s,-15)).toFixed(1)+'" rx="'+(4.2*S).toFixed(1)+'" ry="'+(3.6*S).toFixed(1)+'" class="knee"/>')});
+    g.push('<path class="sk" d="'+smooth([P(A.x,-55),P(A.x+4*s,-58),P(A.x+3*s,-62),P(A.x-4*s,-62),P(A.x-4.5*s,-58)],true)+'"/>');
+    const q=[P(3*s,2),P(16.5*s,1),P(19*s,-6),P(18*s,-13),P(12*s,-19),P(6*s,-16),P(3.5*s,-8)].map(T);g.push('<path class="sk" d="'+smooth(q,true)+'"/>');
+    g.push(reg('quad',[P(5*s,-2),P(16*s,-3),P(17.5*s,-9),P(14*s,-14),P(8*s,-13),P(5*s,-8)].map(T)));
+    g.push(reg('add',[P(3.6*s,0),P(6*s,-1),P(6.5*s,-9),P(4.6*s,-12),P(3.4*s,-6)].map(T)));
+    g.push(reg('abd',[P(14.5*s,2),P(17.8*s,-2),P(18*s,-7),P(15.5*s,-4)].map(T)));
+    g.push('<ellipse cx="'+X(T(P(12*s,-15))).toFixed(1)+'" cy="'+Y(P(12*s,-15)).toFixed(1)+'" rx="'+(4.2*S).toFixed(1)+'" ry="'+(3.6*S).toFixed(1)+'" class="knee"/>')});
   /* torse */
   const T=[P(15.5,2),P(14.2,14),P(15.2,24),P(17.5,34),P(19,43),P(21.5,47.5),P(19,sy+3.5),P(9,sy+7),P(5.6,sy+9.5)];
   g.push('<path class="sk" d="'+smooth(T.concat(T.map(p=>P(-p.x,p.y)).reverse()),true)+'"/>');
@@ -1127,14 +1137,133 @@ const EX=[
   const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),dir(sd),mul(pn,-1),1,null,'far');
   g+=torsoProfile(H,Sh,-1,null,'sk')+headProfile(Sh,up-10*D,1,'sk')+armProfile(Sh,E,Hd,1,null,'sk')+legProfile(H,K,A,dir(sd),mul(pn,-1),1,mul2(this.act,ac),'sk');
   g+=circ(K,4,'m')+line(K,add(pad,mul(pn,-7.5)),3.2,'ml')+circ(add(pad,mul(pn,-8)),4.6,'m2')+circ(Hd,2.2,'m');
-  this._ang=[inner(H,K,A)+'°',inner(Sh,H,K)+'°',Math.round(t*100)+' %'];return g}}];
+  this._ang=[inner(H,K,A)+'°',inner(Sh,H,K)+'°',Math.round(t*100)+' %'];return g}},
+{k:'legcurl',verb:'Plie',n:'Leg curl assis',view:'Profil',mus:'Ischio-jambiers ; mollets en soutien.',jo:['Genou','Hanche','Charge'],act:{ham:1,calf:.3},
+ cues:['Règle le dossier pour que le genou soit dans l\'axe de l\'articulation de la machine.','Boudin du haut posé sur les cuisses juste au-dessus des genoux, boudin du bas derrière les chevilles.','Départ jambes presque tendues, sans verrouiller.','Plie les genoux en 2 secondes en ramenant les talons sous le siège, bassin collé au siège.','Remonte en 3 secondes en gardant la tension.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=92;OY=190;S=1.75;const H=P(0,0);const up=Math.PI/2+14*D;const Sh=add(H,mul(dir(up),L.trunk));const K=add(H,P(L.thigh,0));
+  const kn=lerp(165,78,t);const sd=-(180-kn)*D;const A=add(K,mul(dir(sd),L.shank));const u=dir(sd),pv=perp(u);const pad=add(add(K,mul(u,L.shank-6)),mul(pv,-7.5));
+  const Hd=add(H,P(14,-6));const E=ik(Sh,Hd,L.uarm,L.farm,1);
+  let g=STY+floor(-46)+rect(add(add(H,mul(dir(up),26)),mul(dir(up+Math.PI/2),12)),54,7,up,'m',3)+rect(P(18,-12),52,7,0,'m',3)+line(P(16,-15),P(16,-46),5,'ml2')+line(P(-14,-15),P(-14,-46),4,'ml2');
+  g+=line(P(104,-46),P(104,80),6,'ml2')+rect(P(118,lerp(-8,22,t)),14,26,0,'m3',2);
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),u,dir(sd+Math.PI/2),1,null,'far');
+  g+=torsoProfile(H,Sh,-1,null,'sk')+headProfile(Sh,up-12*D,1,'sk')+armProfile(Sh,E,Hd,1,null,'sk')+legProfile(H,K,A,u,dir(sd+Math.PI/2),1,mul2(this.act,ac),'sk');
+  g+=rect(add(K,P(-5,10)),14,6,0,'m',3)+circ(K,4,'m')+line(K,pad,3.2,'ml')+circ(pad,4.6,'m2')+circ(Hd,2.2,'m');
+  this._ang=[inner(H,K,A)+'°',inner(Sh,H,K)+'°',Math.round(t*100)+' %'];return g}},
+{k:'mollets',verb:'Monte',n:'Mollets assis',view:'Profil',mus:'Mollets (surtout le soléaire, genoux pliés).',jo:['Cheville','Genou','Charge'],act:{calf:1},
+ cues:['Assis, avant du pied sur le bord de la marche, boudin posé sur le bas des cuisses.','Descends le talon le plus bas possible pour étirer le mollet, pause 1 seconde en bas.','Monte sur la pointe des pieds le plus haut possible, pause 1 seconde en haut.','Garde les genoux immobiles : seul la cheville bouge.','Mouvement lent, sans rebond.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=110;OY=200;S=1.75;const H=P(0,0);const up=Math.PI/2;const Sh=add(H,mul(dir(up),L.trunk));const B=P(58,-49);const a=(150+lerp(16,-30,t))*D;const A=add(B,mul(dir(a),13.9));
+  const K=ik(H,A,L.thigh,L.shank,1);const td=unit(sub(B,A)),sdv=dir(ang(td)-Math.PI/2);const Hd=add(K,P(-4,8));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  let g=STY+floor(-58)+rect(P(4,-10),40,7,0,'m',3)+line(P(4,-13),P(4,-58),5,'ml2')+rect(P(62,-53.5),16,9,0,'m',2)+line(P(70,-58),P(70,40),5,'ml2')+line(P(70,30),add(K,P(4,9)),3,'ml')+rect(add(K,P(-2,8)),16,6,0,'m2',3);
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),sdv,td,1,null,'far');
+  g+=torsoProfile(H,Sh,-1,null,'sk')+headProfile(Sh,up-6*D,1,'sk')+legProfile(H,K,A,sdv,td,1,mul2(this.act,ac),'sk')+armProfile(Sh,E,Hd,1,null,'sk');
+  this._ang=[inner(K,A,B)+'°',inner(H,K,A)+'°',Math.round(t*100)+' %'];return g}},
+{k:'crunch',verb:'Enroule',n:'Crunch machine',view:'Profil',mus:'Grand droit de l\'abdomen ; obliques en soutien.',jo:['Buste','Hanche','Charge'],act:{abs:1},
+ cues:['Règle le siège pour que les poignées ou le boudin arrivent au niveau du haut de la poitrine.','Pieds calés, bassin collé au siège.','Enroule le buste en rapprochant les côtes du bassin, sans tirer avec les bras.','Expire à fond en bas du mouvement et contracte 1 seconde.','Remonte en 3 secondes sans laisser la charge se poser.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=105;OY=205;S=1.8;const H=P(0,0);const up=(96-38*t)*D;const Sh=add(H,mul(dir(up),L.trunk));const K=add(H,P(L.thigh,0)),A=add(K,P(2,-43));
+  const f=dir(up-Math.PI/2);const Hd=add(add(Sh,mul(f,7)),mul(dir(up),3));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  let g=STY+floor(-50)+rect(P(8,-12),44,7,0,'m',3)+line(P(6,-15),P(6,-50),5,'ml2')+rect(add(A,P(4,6)),9,9,0,'m2',4)+line(P(-20,-50),P(-20,70),6,'ml2')+line(P(-20,60),add(Hd,P(-2,2)),3.2,'ml');
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far');
+  g+=legProfile(H,K,A,P(0,-1),P(1,0),1,null,'sk')+torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,up-(12+20*t)*D,1,'sk')+armProfile(Sh,E,Hd,1,null,'sk')+rect(Hd,4,9,up,'m',2);
+  this._ang=[Math.round(96-up/D+0)+'° de flexion',inner(Sh,H,K)+'°',Math.round(t*100)+' %'];return g}},
+{k:'pupitre',verb:'Plie',n:'Curl biceps au pupitre',view:'Profil',mus:'Biceps ; brachial et avant-bras en soutien.',jo:['Coude','Bras / pupitre','Charge'],act:{bic:1,farm:.4},
+ cues:['Règle le siège pour que l\'aisselle repose en haut du pupitre et le coude dans l\'axe de la machine.','Haut des bras collés au pupitre pendant tout le mouvement.','Plie les coudes en 2 secondes sans décoller les bras ni lever les épaules.','Serre 1 seconde en haut, poignets dans l\'axe des avant-bras.','Redescends en 3 secondes jusqu\'aux bras presque tendus, sans verrouiller.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=95;OY=210;S=1.8;const H=P(0,0);const up=Math.PI/2-8*D;const Sh=add(H,mul(dir(up),L.trunk));const ua=-40*D;const E=add(Sh,mul(dir(ua),L.uarm));const el=lerp(160,52,t);const fd=ua+(180-el)*D;const W=add(E,mul(dir(fd),L.farm));
+  const K=add(H,P(L.thigh,0)),A=add(K,P(2,-43));const pu=perp(dir(ua));
+  let g=STY+floor(-50)+rect(P(6,-12),40,7,0,'m',3)+line(P(4,-15),P(4,-50),5,'ml2');
+  g+='<path class="m" d="M'+X(add(Sh,mul(pu,-6))).toFixed(1)+' '+Y(add(Sh,mul(pu,-6))).toFixed(1)+' L'+X(add(E,mul(pu,-6))).toFixed(1)+' '+Y(add(E,mul(pu,-6))).toFixed(1)+' L'+X(add(E,mul(pu,-13))).toFixed(1)+' '+Y(add(E,mul(pu,-13))).toFixed(1)+' L'+X(add(Sh,mul(pu,-13))).toFixed(1)+' '+Y(add(Sh,mul(pu,-13))).toFixed(1)+'Z"/>'+line(add(E,mul(pu,-13)),P(E.x-4,-50),5,'ml2')+circ(E,3.6,'m')+line(E,W,2.4,'ml')+line(P(E.x+18,-50),P(E.x+18,40),5,'ml2');
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far')+legProfile(H,K,A,P(0,-1),P(1,0),1,null,'sk');
+  g+=torsoProfile(H,Sh,-1,null,'sk')+headProfile(Sh,up-10*D,1,'sk')+armProfile(Sh,E,W,1,mul2(this.act,ac),'sk')+rect(W,3,9,fd,'m',1.5);
+  this._ang=[inner(Sh,E,W)+'°',Math.round(-ua/D)+'° sous l\'horizontale',Math.round(t*100)+' %'];return g}},
+{k:'abduct',verb:'Ouvre',n:'Abducteurs machine',view:'De face',mus:'Moyen fessier et abducteurs de hanche.',jo:['Écart des genoux','Buste','Charge'],act:{abd:1,glute:.5},
+ cues:['Dos collé au dossier, bassin bien au fond du siège, pieds sur les cale-pieds.','Coussins contre l\'extérieur des genoux.','Ouvre les cuisses en 2 secondes en poussant avec l\'extérieur des genoux, sans décoller le bassin.','Tiens 1 seconde en position ouverte.','Referme en 3 secondes sans laisser les plaques se toucher.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=180;OY=210;S=1.55;const kx=lerp(12,30,t);
+  let g=STY+floor(-62)+rect(P(0,-8),48,8,0,'m',3)+line(P(0,-12),P(0,-62),6,'ml2')+rect(P(0,30),30,66,0,'m',4);
+  const fb=frontBody(0,[P(-24,10),P(24,10)],mul2(this.act,ac),{kx,E:[P(-24,24),P(24,24)]});g+=fb.body+fb.arms.map(a=>a.a).join('');
+  [-1,1].forEach(s=>{g+=rect(P((kx+7)*s,-14),5,16,0,'m',2.5)+rect(P((kx+5)*s,-58),12,4,0,'m2',2)});
+  this._ang=[Math.round(2*kx)+' cm','droit',Math.round(t*100)+' %'];return g}},
+{k:'adduct',verb:'Serre',n:'Adducteurs machine',view:'De face',mus:'Adducteurs (intérieur des cuisses).',jo:['Écart des genoux','Buste','Charge'],act:{add:1},
+ cues:['Dos collé au dossier, bassin au fond du siège, pieds sur les cale-pieds.','Règle l\'ouverture de départ pour sentir un étirement léger, jamais douloureux.','Coussins contre l\'intérieur des genoux.','Serre les cuisses en 2 secondes, tiens 1 seconde genoux proches.','Rouvre en 3 secondes en contrôlant, sans rebond.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=180;OY=210;S=1.55;const kx=lerp(32,13,t);
+  let g=STY+floor(-62)+rect(P(0,-8),48,8,0,'m',3)+line(P(0,-12),P(0,-62),6,'ml2')+rect(P(0,30),30,66,0,'m',4);
+  const fb=frontBody(0,[P(-24,10),P(24,10)],mul2(this.act,ac),{kx,E:[P(-24,24),P(24,24)]});g+=fb.body+fb.arms.map(a=>a.a).join('');
+  [-1,1].forEach(s=>{g+=rect(P((kx-7)*s,-14),5,16,0,'m',2.5)+rect(P((kx+5)*s,-58),12,4,0,'m2',2)});
+  this._ang=[Math.round(2*kx)+' cm','droit',Math.round(t*100)+' %'];return g}},
+{k:'laterales',verb:'Monte',n:'Élévations latérales machine',view:'De face',mus:'Deltoïdes latéraux ; haut des trapèzes en soutien.',jo:['Bras / buste','Coude','Charge'],act:{delt:1,trap:.25},
+ cues:['Règle le siège pour que les épaules soient dans l\'axe des articulations de la machine.','Coussins contre l\'extérieur des bras, juste au-dessus des coudes.','Monte en menant avec les coudes, jusqu\'à la hauteur des épaules, pas plus haut.','Garde les épaules basses, loin des oreilles, buste immobile.','Redescends en 3 secondes sans laisser la charge se poser.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=180;OY=212;S=1.5;const ab=lerp(14,86,t)*D;const sy=50;
+  const E2=[-1,1].map(s=>P(s*(18.5+L.uarm*Math.sin(ab)),sy-1.5-L.uarm*Math.cos(ab)));const W2=E2.map((e,k)=>add(e,P((k?1:-1)*2,4.5)));
+  let g=STY+floor(-62)+rect(P(0,-8),44,8,0,'m',3)+line(P(0,-12),P(0,-62),6,'ml2')+rect(P(0,30),30,66,0,'m',4);
+  [-1,1].forEach((s,k)=>{g+=circ(P(19*s,sy+2),3.5,'m')+line(P(19*s,sy+2),add(E2[k],P(0,4)),3,'ml')});
+  const fb=frontBody(0,W2,mul2(this.act,ac),{E:E2});g+=fb.body+fb.arms.map(a=>a.a).join('');
+  [-1,1].forEach((s,k)=>{const m=add(fb.arms[k].Sh,mul(sub(E2[k],fb.arms[k].Sh),.78));g+=rect(add(m,mul(perp(unit(sub(E2[k],fb.arms[k].Sh))),-6*s)),5,12,ang(sub(E2[k],fb.arms[k].Sh)),'m2',2.5)});
+  this._ang=[Math.round(ab/D)+'°','90°',Math.round(t*100)+' %'];return g}},
+{k:'pushdown',verb:'Pousse',n:'Extension triceps à la poulie haute',view:'De face',mus:'Triceps.',jo:['Coude','Bras / buste','Charge'],act:{tri:1},
+ cues:['Debout face à la poulie, pieds à largeur de hanches, genoux légèrement fléchis, buste un peu penché en avant.','Coudes collés au corps : ils ne bougent pas pendant tout le mouvement.','Pousse vers le bas en 2 secondes jusqu\'aux bras tendus, contracte 1 seconde.','Poignets dans l\'axe des avant-bras, épaules basses.','Remonte en 3 secondes jusqu\'aux avant-bras à peu près horizontaux.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=180;OY=158;S=1.28;const E2=[P(-20.5,22),P(20.5,22)];const hy=lerp(31,-2,t),hx=lerp(9,13,t);const W2=[P(-hx,hy),P(hx,hy)];
+  let g=STY+floor(-92)+line(P(-40,-92),P(-40,105),6,'ml2')+line(P(-40,102),P(0,102),5,'ml2')+circ(P(0,99),4,'m')+line(P(0,97),P(0,hy+4),1.2,'ml');
+  const fb=frontBody(0,W2,mul2(this.act,ac),{E:E2,stand:true,ff:L.farm*lerp(.45,1,t)});g+=fb.body+line(W2[0],W2[1],2.6,'ml')+fb.arms.map(a=>a.a).join('');
+  this._ang=[Math.round(lerp(80,172,t))+'°','≈ 0°',Math.round(t*100)+' %'];return g}},
+{k:'rowpoitrine',verb:'Tire',n:'Rowing poitrine appuyée',view:'Profil',mus:'Grand dorsal et milieu du dos ; biceps et arrière des épaules en soutien.',jo:['Coude','Buste','Charge'],act:{lat:1,delt:.4,bic:.4},
+ cues:['Poitrine plaquée contre le coussin, pieds bien posés, siège réglé pour que les poignées soient à hauteur du bas de la poitrine.','Départ bras tendus, omoplates écartées.','Tire les coudes vers les hanches, près du corps, poitrine toujours collée au coussin.','Serre les omoplates 1 seconde en fin de mouvement.','Reviens en 3 secondes jusqu\'aux bras tendus.'],
+ src:[['Albert Dorner · Fix your form (coudes)','https://www.facebook.com/reel/1630465805446939'],['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/']],
+ frame(t,ph,ac){OX=92;OY=205;S=1.65;const H=P(0,0);const up=52*D;const Sh=add(H,mul(dir(up),L.trunk));const fr=dir(up-Math.PI/2);const ch=add(add(H,mul(dir(up),L.trunk*.72)),mul(fr,13));
+  const H0=add(Sh,mul(dir(-62*D),L.uarm+L.farm-2)),H1=add(add(H,mul(dir(up),L.trunk*.52)),mul(fr,3));const Hd=P(lerp(H0.x,H1.x,t),lerp(H0.y,H1.y,t));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  const K=add(H,P(36,-6)),A=add(K,P(2,-40));
+  let g=STY+floor(-50)+rect(P(4,-10),40,7,0,'m',3)+line(P(4,-13),P(4,-50),5,'ml2')+rect(add(ch,mul(fr,4)),30,8,up,'m',4)+line(add(ch,mul(fr,8)),P(ch.x+10,-50),5,'ml2')+line(P(Hd.x+6,-50),P(H0.x+10,60),4,'ml2')+line(P(H0.x+10,56),add(Hd,P(1,0)),3,'ml');
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far')+armProfile(add(Sh,o),add(E,o),add(Hd,o),1,null,'far');
+  g+=legProfile(H,K,A,P(0,-1),P(1,0),1,null,'sk')+torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,up+10*D,1,'sk')+armProfile(Sh,E,Hd,1,mul2(this.act,ac),'sk')+rect(Hd,3,9,0,'m',1.5);
+  this._ang=[inner(Sh,E,Hd)+'°',Math.round(90-up/D)+'° penché',Math.round(t*100)+' %'];return g}},
+{k:'squatg',verb:'Pousse',n:'Squat guidé',view:'Profil',mus:'Quadriceps et fessiers ; ischio-jambiers et lombaires en soutien.',jo:['Genou','Hanche','Buste'],act:{quad:1,glute:.7,ham:.3},
+ cues:['Épaules calées sous les boudins, pieds à largeur de hanches, un peu en avant de la verticale des épaules.','Règle la butée de sécurité juste sous ta position la plus basse.','Descends en 3 secondes jusqu\'aux cuisses parallèles au sol, dos droit, genoux dans l\'axe des pieds.','Pousse dans les talons pour remonter en 2 secondes.','Arrête juste avant de verrouiller les genoux en haut.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=150;OY=255;S=1.45;const dp=1-t;const A=P(0,0);const phi=lerp(3,24,dp)*D,kn=lerp(174,92,dp);const sa=Math.PI/2-phi;const K=add(A,mul(dir(sa),L.shank));const ta=sa+(180-kn)*D;const H=add(K,mul(dir(ta),L.thigh));
+  const xs=-6;const c=Math.max(-1,Math.min(1,(xs-H.x)/L.trunk));const ps=Math.acos(c);const Sh=add(H,mul(dir(ps),L.trunk));const Hd=add(Sh,P(9,1));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  let g=STY+floor(-8)+rect(P(4,-5),44,4,0,'m',1.5)+line(P(xs-15,-8),P(xs-15,165),2.4,'ml2')+line(P(xs-9,-8),P(xs-9,165),2.4,'ml2')+rect(P(xs-12,Sh.y+3),14,12,0,'m',2)+line(P(xs-12,Sh.y+3),add(Sh,P(2,5)),3,'ml')+rect(P(20,40),12,60,0,'m3',2);
+  const o=P(1.8,1.4);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far');
+  g+=legProfile(H,K,A,P(0,-1),P(1,0),1,mul2(this.act,ac),'sk')+torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,ps-6*D,1,'sk')+armProfile(Sh,E,Hd,1,null,'sk')+rect(add(Sh,P(0,5)),16,6,0,'m',3);
+  this._ang=[inner(H,K,A)+'°',inner(Sh,H,K)+'°',Math.round(ps/D-90)+'° penché'];return g}},
+{k:'benchg',verb:'Pousse',n:'Développé couché guidé',view:'Profil',mus:'Pectoraux ; deltoïdes avant et triceps en soutien.',jo:['Coude','Épaule','Charge'],act:{pec:1,delt:.5,tri:.5},
+ cues:['Banc plat sous la machine : en bas, les poignées arrivent au niveau du milieu de la poitrine.','Omoplates serrées et plaquées sur le banc, pieds à plat au sol.','Coudes à environ 45° du corps, poignets au-dessus des coudes.','Descends en 3 secondes jusqu\'à frôler la poitrine, pousse en 2 secondes.','Bras presque tendus en haut ; règle la butée pour ne jamais être coincé.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=160;OY=175;S=1.5;const H=P(20,0),Sh=P(-32,0);const hx=Sh.x+11;const y0=13,y1=Math.sqrt((L.uarm+L.farm-2.5)**2-11*11);const Hd=P(hx,lerp(y0,y1,t));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  const K=add(H,P(40,-6)),A=add(K,P(5,-42));
+  let g=STY+floor(-52)+rect(P(-6,-12),92,7,0,'m',3)+line(P(-40,-15),P(-40,-52),5,'ml2')+line(P(30,-15),P(30,-52),5,'ml2')+line(P(hx+16,-52),P(hx+16,90),2.4,'ml2')+line(P(hx+22,-52),P(hx+22,90),2.4,'ml2')+rect(P(hx+19,Hd.y),12,9,0,'m',2)+line(P(hx+19,Hd.y),Hd,3,'ml');
+  const o=P(1.6,1.6);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far')+armProfile(add(Sh,o),add(E,o),add(Hd,o),1,null,'far');
+  g+=legProfile(H,K,A,P(0,-1),P(1,0),1,null,'sk')+torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,Math.PI,1,'sk')+armProfile(Sh,E,Hd,1,mul2(this.act,ac),'sk')+rect(Hd,4,4,0,'m',2);
+  this._ang=[inner(Sh,E,Hd)+'°','45° du corps',Math.round(t*100)+' %'];return g}},
+{k:'inclineg',verb:'Pousse',n:'Développé incliné guidé',view:'Profil',mus:'Haut des pectoraux et deltoïdes avant ; triceps en soutien.',jo:['Coude','Banc','Charge'],act:{pec:1,delt:.7,tri:.5},
+ cues:['Banc incliné à environ 30° sous la machine : plus haut, les épaules prennent le relais.','En bas, les poignées arrivent vers le haut de la poitrine, sous les clavicules.','Omoplates serrées, bas du dos en contact avec le dossier, pieds à plat.','Pousse à la verticale en 2 secondes jusqu\'aux bras presque tendus.','Redescends en 3 secondes ; règle la butée de sécurité.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=150;OY=205;S=1.55;const H=P(0,0);const up=150*D;const Sh=add(H,mul(dir(up),L.trunk));const fr=dir(up-Math.PI/2);const ch=add(add(H,mul(dir(up),L.trunk-8)),mul(fr,11));
+  const hx=ch.x+2;const y0=ch.y+3,y1=Sh.y+Math.sqrt((L.uarm+L.farm-2.5)**2-(hx-Sh.x)**2);const Hd=P(hx,lerp(y0,y1,t));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  const K=add(H,P(40,4)),A=add(K,P(5,-44));
+  let g=STY+floor(-48)+rect(add(add(H,mul(dir(up),28)),mul(dir(up+Math.PI/2),11)),58,7,up,'m',3)+rect(P(8,-10),40,7,0,'m',3)+line(P(6,-13),P(6,-48),5,'ml2')+line(P(hx+16,-48),P(hx+16,110),2.4,'ml2')+line(P(hx+22,-48),P(hx+22,110),2.4,'ml2')+rect(P(hx+19,Hd.y),12,9,0,'m',2)+line(P(hx+19,Hd.y),Hd,3,'ml');
+  const o=P(1.6,1.6);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far')+armProfile(add(Sh,o),add(E,o),add(Hd,o),1,null,'far');
+  g+=legProfile(H,K,A,P(0,-1),P(1,0),1,null,'sk')+torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,up-14*D,1,'sk')+armProfile(Sh,E,Hd,1,mul2(this.act,ac),'sk')+rect(Hd,4,4,0,'m',2);
+  this._ang=[inner(Sh,E,Hd)+'°','30°',Math.round(t*100)+' %'];return g}},
+{k:'hipthrust',verb:'Monte',n:'Hip thrust machine',view:'Profil',mus:'Fessiers ; ischio-jambiers en soutien.',jo:['Hanche','Genou','Charge'],act:{glute:1,ham:.5},
+ cues:['Haut du dos appuyé sur le bord du banc, juste sous les omoplates, coussin posé sur le bassin.','Pieds à plat, écartés à largeur de hanches, placés pour que les tibias soient verticaux en haut.','Monte en 2 secondes en poussant dans les talons jusqu\'à aligner épaules, hanches et genoux.','Serre les fessiers 1 seconde en haut, menton rentré, sans cambrer le bas du dos.','Redescends en 3 secondes sans poser la charge.'],
+ src:[['ACE · Exercise library','https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/'],['NASM · Exercise library','https://www.nasm.org/resource-center/exercise-library']],
+ frame(t,ph,ac){OX=95;OY=170;S=1.55;const Sh=P(0,0);const ta=lerp(-40,-4,t)*D;const H=add(Sh,mul(dir(ta),L.trunk));const A=P(92,-46);const K=ik(H,A,L.thigh,L.shank,1);const Hd=add(Sh,P(16,-9));const E=ik(Sh,Hd,L.uarm,L.farm,-1);
+  let g=STY+floor(-50)+rect(P(-14,-10),44,8,0,'m',3)+line(P(-28,-14),P(-28,-50),5,'ml2')+line(P(2,-14),P(2,-50),5,'ml2')+line(P(H.x,H.y+10),P(H.x+30,-50),3,'ml2')+rect(add(H,P(0,9)),22,6,0,'m',3);
+  const o=P(1.6,1.6);g+=legProfile(add(H,o),add(K,o),add(A,o),P(0,-1),P(1,0),1,null,'far');
+  g+=torsoProfile(H,Sh,-1,mul2(this.act,ac),'sk')+headProfile(Sh,ang(sub(Sh,H))-10*D,1,'sk')+legProfile(H,K,A,P(0,-1),P(1,0),1,mul2(this.act,ac),'sk')+armProfile(Sh,E,Hd,1,null,'sk');
+  this._ang=[inner(Sh,H,K)+'°',inner(H,K,A)+'°',Math.round(t*100)+' %'];return g}}
+];
 function mul2(a,k){if(!a)return null;const o={};for(const x in a)o[x]=a[x]*k;return o}
 const PH=[['c',2,'Pousse','Expire'],['p',1,'Pause, contracte','Bloque'],['e',3,'Retiens','Inspire'],['b',.5,'Position de départ','Inspire']];
 const CYC=PH.reduce((a,p)=>a+p[1],0);
-
-const MAP={presse:'presse',legext:'legext',tirage:'tirage',chestpress:'chest',convergent:'chest',epaules:'epaules',pecdeck:'pecdeck',rowcable:'rowcable'};
+const MAP={presse:'presse',legext:'legext',tirage:'tirage',chestpress:'chest',convergent:'chest',epaules:'epaules',pecdeck:'pecdeck',rowcable:'rowcable',legcurl:'legcurl',mollets:'mollets',crunch:'crunch',pupitre:'pupitre',abduction:'abduct',laterales:'laterales',poulietriceps:'pushdown',rowpoitrine:'rowpoitrine',squatg:'squatg',benchg:'benchg',inclineg:'inclineg',hipthrust:'hipthrust'};
 const BYK={};EX.forEach(e=>BYK[e.k]=e);
-const key=ex=>ex&&MAP[ex.picto||'']||null;
+const key=ex=>{if(!ex)return null;const k=MAP[ex.picto||''];if(k==='abduct'&&/adduct/i.test(ex.name||''))return 'adduct';return k||null};
 const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function html(ex,opts){const k=key(ex);if(!k)return '';const e=BYK[k];opts=opts||{};
   return '<div class="mmanim" data-k="'+k+'"><div class="stage"><svg viewBox="0 0 360 300" role="img" aria-label="Animation : '+esc2(e.n)+', vue '+esc2(e.view.toLowerCase())+'"></svg><div class="hud"><span class="pill ph">…</span><span class="pill br">…</span></div><button class="pill spd" data-a="animSlow" aria-pressed="false">Ralenti</button></div>'+
