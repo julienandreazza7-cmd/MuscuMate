@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -225,6 +225,8 @@ textarea{height:auto}
 .mmanim .pill{padding:3px 9px;border-radius:9999px;font-size:12px;font-weight:700;background:var(--glass);border:1px solid var(--line);color:var(--ink)}.mmanim .pill.c{background:var(--orange);border-color:var(--orange);color:#fff}.mmanim .pill.e{background:var(--blue);border-color:var(--blue);color:#fff}
 .mmanim .spd{position:absolute;right:8px;bottom:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.mmanim .spd.on{background:var(--blueT);border-color:var(--blue);color:var(--blue)}
 .mmanim details.cues summary{cursor:pointer;color:var(--blue)}.mmanim ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+html,body,button,a,input,select,textarea,label,.li,.chip{touch-action:manipulation}
+.sr input,.rir button,.steps .btn{font-size:16px}
 </style>
 </head>
 <body>
@@ -1841,6 +1843,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#ask').hidde
 window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r!==route&&['seance','programmes','machines','progres'].includes(r)){route=r;render()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();wake();pullRemote();cloudSync(false)}else{autoBackup(false);if(cloudOn())cloudSync(true)}});
 
+/* Pas de zoom au double appui ni au pincement (iPhone) */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 /* ---------- Démarrage ---------- */
 lsLoad();devCur();migrate(false);
 {const r=location.hash.slice(1);if(['seance','programmes','machines','progres'].includes(r))route=r}
