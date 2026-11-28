@@ -227,6 +227,14 @@ textarea{height:auto}
 .mmanim details.cues summary{cursor:pointer;color:var(--blue)}.mmanim ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 html,body,button,a,input,select,textarea,label,.li,.chip{touch-action:manipulation}
 .sr input,.rir button,.steps .btn{font-size:16px}
+*{touch-action:manipulation;-webkit-touch-callout:none}
+.btn,.chip,.li,.mini,.ck,.sn,.rir button,.seg button,.tabs .tb,.scanb,.avatar{transition:transform .09s ease,opacity .09s ease,background-color .15s ease}
+.btn:active,.chip:active,.li:active,.mini:active,.ck:active,.rir button:active,.seg button:active,.tabs .tb:active,.avatar:active{transform:scale(.96);opacity:.85}.scanb:active{transform:scale(.93)}
+#sheet{transition:background-color .2s ease}#sheet .sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}#sheet:not(.in){background:transparent}#sheet:not(.in) .sheet{transform:translateY(100%)}
+.app.fade{animation:vfade .18s ease}@keyframes vfade{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toast{transition:opacity .2s ease,transform .2s ease}
+html{scroll-behavior:auto;-webkit-overflow-scrolling:touch}.sheet{-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:reduce){#sheet .sheet,.app.fade{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -507,7 +515,7 @@ function migrate(save){let ch=false;if(save&&!(S.mig&&S.mig.squatg)&&S.exercises
    +mk('x_benchg','Développé couché guidé (banc sous la machine)','pousser_horizontal',['pectoraux'],['deltAv','triceps'],'benchg',['Place le banc plat sous les poignées : en position basse, elles doivent arriver au niveau du milieu de la poitrine.','Omoplates serrées et plaquées sur le banc, pieds à plat au sol.','Coudes à environ 45° du corps, descends jusqu\'à frôler la poitrine.','Pousse jusqu\'aux bras presque tendus ; règle la butée pour ne jamais être coincé.'])
    +mk('x_inclineg','Développé incliné guidé (banc incliné)','pousser_horizontal',['pectoraux','deltAv'],['triceps'],'inclineg',['Incline le banc à 30° environ : plus haut, les épaules prennent le relais.','Les poignées doivent descendre vers le haut de la poitrine, sous les clavicules.','Omoplates serrées, bas du dos en contact avec le dossier.','Pousse à la verticale jusqu\'aux bras presque tendus, redescends en 3 secondes.']);
   if(n)setTimeout(()=>toast('Squat guidé ajouté, avec le développé couché et incliné sur banc.'),1600);ch=true}if(save&&!(S.mig&&S.mig.stair)&&S.exercises.some(e=>e.type==='cardio')){S.mig=Object.assign({},S.mig,{stair:1});if(!S.exercises.some(e=>e.picto==='escalier'||e.id==='x_escalier')&&!(S.gone||[]).includes('x_escalier')){S.exercises.push({id:'x_escalier',created:nowISO(),name:'Escalier infini (StairMaster)',type:'cardio',equip:'Cardio',pattern:'cardio',picto:'escalier',step:0,primary:['fessiers','quadriceps'],secondary:['mollets','ischios'],uni:false,stackMax:0,bar:20,settings:'',notes:'',tips:['Tiens-toi droit, les mains posées légèrement sur les rampes : ne t\'y suspends pas.','Pose tout le pied sur la marche et pousse avec le talon pour faire travailler les fessiers.','Choisis une vitesse où tu peux encore dire quelques mots.']});setTimeout(()=>toast('Escalier infini ajouté à tes machines cardio.'),1200)}ch=true}if(S._mig&&save){delete S._mig;ch=true}S.exercises.forEach(e=>{if(e.name==='Presse à cuisses'){e.name='Presse à cuisses bipodale';ch=true}if(!e.picto){e.picto=pictoOf(e);ch=true}if(e.picto==='traction'&&e.type==='pdc'){e.picto='tractionlibre';ch=true}});if(ch&&save)persist()}
-function afterLoad(){migrate(true);autoGroups();render()}
+function afterLoad(){migrate(true);autoGroups();if(!P().combos&&S.exercises.some(e=>e.type==='machine'||e.type==='poulie')){P().combos=1;const m=genCombos();if(m.length)setTimeout(()=>toast(m.length+' nouveaux programmes par groupe dans Programmes.'),2200)}render()}
 function autoGroups(){if(P().autoGroups||!S.exercises.some(e=>e.type==='machine'||e.type==='poulie'))return;const r=genGroups();if(r.made.length)setTimeout(()=>toast(r.made.length+' programmes par groupe musculaire créés dans Programmes.'),900)}
 /* ---------- Calculs ---------- */
 const F1={epley:(w,r)=>w*(1+r/30),brzycki:(w,r)=>r<37?w*36/(37-r):0,mayhew:(w,r)=>100*w/(52.2+41.9*Math.exp(-.055*r)),wathan:(w,r)=>100*w/(48.8+53.8*Math.exp(-.075*r))};
@@ -563,9 +571,10 @@ let route='seance',sheet=null,px={exId:'',sub:'dash',mode:'est',w:'',r:'',tw:''}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3400)}
 let askRes=null;
 function ask(msg,ok){$('#askMsg').textContent=msg;$('#askOk').textContent=ok||'OK';$('#ask').hidden=false;setTimeout(()=>$('#askOk').focus(),30);return new Promise(r=>{askRes=r})}
-function openSheet(s){sheet=s;$('#sheet').hidden=false;renderSheet();$('#sheetBody').scrollTop=0}
-function closeSheet(){sheet=null;$('#sheet').hidden=true;$('#sheetBody').innerHTML=''}
-function go(r){route=r;try{history.replaceState(null,'','#'+r)}catch(e){location.hash=r}render();window.scrollTo(0,0)}
+let shT=0;function openSheet(s){clearTimeout(shT);const was=!$('#sheet').hidden;sheet=s;const ov=$('#sheet');ov.hidden=false;renderSheet();$('#sheetBody').scrollTop=0;if(!was){ov.classList.remove('in');void ov.offsetWidth;ov.classList.add('in')}}
+function closeSheet(){sheet=null;const ov=$('#sheet');ov.classList.remove('in');clearTimeout(shT);shT=setTimeout(()=>{if(!sheet){ov.hidden=true;$('#sheetBody').innerHTML=''}},RMO?0:200)}
+const RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(r){const ch=r!==route;route=r;try{history.replaceState(null,'','#'+r)}catch(e){location.hash=r}render();window.scrollTo(0,0);if(ch&&!RMO){const v=$('#view');v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade')}}
 function render(){
   const V={seance:vSeance,programmes:vProgrammes,machines:vMachines,progres:vProgres};
   if(!V[route])route='seance';
@@ -1271,13 +1280,26 @@ function html(ex,opts){const k=key(ex);if(!k)return '';const e=BYK[k];opts=opts|
   return '<div class="mmanim" data-k="'+k+'"><div class="stage"><svg viewBox="0 0 360 300" role="img" aria-label="Animation : '+esc2(e.n)+', vue '+esc2(e.view.toLowerCase())+'"></svg><div class="hud"><span class="pill ph">…</span><span class="pill br">…</span></div><button class="pill spd" data-a="animSlow" aria-pressed="false">Ralenti</button></div>'+
    (opts.cues===false?'':'<details class="cues"><summary class="small">Placement et exécution · vue '+esc2(e.view.toLowerCase())+'</summary><p class="xs mut" style="margin:6px 0">'+esc2(e.mus)+'</p><ol class="small">'+e.cues.map(c=>'<li>'+esc2(c)+'</li>').join('')+'</ol><p class="xs mut">Rythme : 2 s '+esc2(e.verb.toLowerCase())+', 1 s de pause, 3 s de retour. Sources : '+e.src.map(s=>esc2(s[0])).join(' ; ')+'.</p></details>')+'</div>'}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0,last=0;
-function frame(now){const els=[...document.querySelectorAll('.mmanim')];if(!els.length){raf=0;return}const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
-  els.forEach(el=>{if(!el.offsetParent)return;const e=BYK[el.dataset.k];if(!e)return;const sp=(el.dataset.slow==='1'||RM)?.5:1;el._c=(el._c||0)+dt*sp;
+function frame(now){if(last&&now-last<30){raf=requestAnimationFrame(frame);return}const els=[...document.querySelectorAll('.mmanim')];if(!els.length){raf=0;return}const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+  const vh=innerHeight;els.forEach(el=>{if(!el.offsetParent)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh){return}const e=BYK[el.dataset.k];if(!e)return;const sp=(el.dataset.slow==='1'||RM)?.5:1;el._c=(el._c||0)+dt*sp;
     let x=el._c%CYC,st=PH[0],f=0;for(const p of PH){if(x<p[1]){st=p;f=x/p[1];break}x-=p[1]}const ph=st[0];const pos=ph==='c'?ease(f):ph==='p'?1:ph==='e'?1-ease(f):0;const ac=ph==='c'?.55+.45*pos:ph==='p'?1:ph==='e'?.4+.45*pos:.3;
     el.querySelector('svg').innerHTML=e.frame(pos,ph,ac);const a=el.querySelector('.ph');a.textContent=(ph==='c'?e.verb:st[2])+' · '+(st[1]-f*st[1]).toFixed(1)+' s';a.className='pill ph'+(ph==='c'?' c':ph==='e'?' e':'');el.querySelector('.br').textContent=st[3]});
   raf=requestAnimationFrame(frame)}
 function kick(){if(!raf&&document.querySelector('.mmanim')){last=0;raf=requestAnimationFrame(frame)}}
 return {key,html,kick,names:()=>EX.map(e=>e.n)}})();
+
+
+/* ---------- Programmes combinés et variantes B ---------- */
+const COMBOS=[['Pecs + triceps',[['pecs',null,3],['bras','triceps',2]]],['Dos + biceps',[['dos',null,3],['bras','biceps',2]]],['Épaules + bras',[['epaules',null,2],['bras','biceps',1],['bras','triceps',1]]],
+ ['Jambes + abdos',[['jambes',null,4],['abdos',null,1]]],['Haut du corps',[['pecs',null,2],['dos',null,2],['epaules',null,1],['bras',null,1]]],['Bas du corps',[['jambes',null,5],['abdos',null,1]]],
+ ['Poussée (pecs, épaules, triceps)',[['pecs',null,2],['epaules',null,2],['bras','triceps',1]]],['Tirage (dos, biceps)',[['dos',null,3],['epaules','deltAr',1],['bras','biceps',1]]]];
+function genCombos(){const pool=S.exercises.filter(e=>(e.type==='machine'||e.type==='poulie')&&e.pattern!=='cardio');const use={};const made=[];
+  const pick=(g,mu,n,taken)=>{const c=pool.filter(e=>!taken.has(e.id)&&(mu?((e.primary||[]).includes(mu)):groupOf(e)===g)).sort((a,b)=>(use[a.id]||0)-(use[b.id]||0)||(S.favs.includes(b.id)-S.favs.includes(a.id))||a.name.localeCompare(b.name,'fr'));
+    const out=[],seen=new Set();for(const e of c){const k=pictoOf(e)+'|'+((e.primary||[])[0]||'');if(seen.has(k))continue;seen.add(k);out.push(e);if(out.length>=n)break}return out};
+  const save=(name,exs)=>{if(exs.length<4)return;exs.forEach(e=>use[e.id]=(use[e.id]||0)+1);const p={id:uid(),name,items:exs.map(e=>mkItem(e))};const ix=S.programs.findIndex(x=>x.name===name);if(ix>=0){p.id=S.programs[ix].id;S.programs[ix]=p}else S.programs.push(p);made.push(name)};
+  COMBOS.forEach(([name,parts])=>{const taken=new Set();const exs=[];parts.forEach(([g,mu,n])=>{let got=pick(g,mu,n,taken);if(got.length<n&&mu)got=got.concat(pick(g,null,n-got.length,new Set([...taken,...got.map(e=>e.id)])));got.forEach(e=>{taken.add(e.id);exs.push(e)})});save(name+' · machines',exs)});
+  ['jambes','dos','pecs','epaules','bras'].forEach(g=>{const A=S.programs.find(x=>x.name===GROUPS[g][0]+' · machines');const inA=new Set(A?A.items.map(i=>i.exId):[]);const fresh=pick(g,null,6,inA);if(fresh.length<2)return;const fill=pick(g,null,6,new Set(fresh.map(e=>e.id))).filter(e=>inA.has(e.id)).reverse();const exs=fresh.concat(fill).slice(0,Math.max(4,Math.min(6,fresh.length+2)));save(GROUPS[g][0]+' B · machines',exs)});
+  persist();return made}
 
 /* ---------- Minuteur de repos ---------- */
 let actx=null,osc=null,doneShown=0;
@@ -1435,7 +1457,7 @@ function starterSheet(){const have=new Set(S.exercises.map(e=>e.name.toLowerCase
   return h;
 }
 function addMenuSheet(){return '<div class="grab"></div><h2>Ajouter une machine</h2><button class="btn primary full" data-a="scan">Scanner avec une photo</button><button class="btn ghost full" data-a="starter">Choisir dans le catalogue</button><button class="btn ghost full" data-a="newEx">Créer à la main</button><button class="btn link" data-a="closeSheet">Annuler</button>'}
-function genSheet(){return '<div class="grab"></div><h2>Générer un programme</h2><p class="small mut">L\'appli choisit un exercice par grand mouvement parmi tes machines : 3 séries de 8 à 12 reps, gros mouvements d\'abord.</p><button class="btn primary full" data-a="gen" data-k="fb">Full body · 1 séance par semaine</button><button class="btn ghost full" data-a="gen" data-k="hb">Haut / Bas · 2 séances par semaine</button><button class="btn ghost full" data-a="gen" data-k="groups">Un programme par groupe musculaire · 4 à 6 machines</button><button class="btn ghost full" data-a="knownMenu">Programmes connus (5 × 5, GZCLP, PPL…)</button><button class="btn link" data-a="closeSheet">Annuler</button>'}
+function genSheet(){return '<div class="grab"></div><h2>Générer un programme</h2><p class="small mut">L\'appli choisit un exercice par grand mouvement parmi tes machines : 3 séries de 8 à 12 reps, gros mouvements d\'abord.</p><button class="btn primary full" data-a="gen" data-k="fb">Full body · 1 séance par semaine</button><button class="btn ghost full" data-a="gen" data-k="hb">Haut / Bas · 2 séances par semaine</button><button class="btn ghost full" data-a="gen" data-k="groups">Un programme par groupe musculaire · 4 à 6 machines</button><button class="btn ghost full" data-a="gen" data-k="combos">Programmes combinés (pecs + triceps, dos + biceps…) et variantes B</button><button class="btn ghost full" data-a="knownMenu">Programmes connus (5 × 5, GZCLP, PPL…)</button><button class="btn link" data-a="closeSheet">Annuler</button>'}
 function bilanSheet(){const b=sheet;return '<div class="grab"></div><h2 style="font-size:28px;letter-spacing:-.02em">Séance terminée</h2><div class="g3"><div class="stat"><span class="xs mut">Durée</span><b>'+b.mins+' min</b></div><div class="stat"><span class="xs mut">Séries</span><b>'+b.sets+'</b></div>'+(b.cardioMin?'<div class="stat"><span class="xs mut">Cardio</span><b>'+fmt(b.cardioMin)+' min</b></div>':'<div class="stat"><span class="xs mut">Volume</span><b>'+fmt(b.vol/1000,1)+' t</b></div>')+'</div><div class="stat"><span class="xs mut">Calories brûlées (estimation)</span><b>≈ '+fmt(b.kcal||0)+' kcal</b><span class="xs mut">Selon le Compendium 2024 des activités physiques et ton poids ('+fmt(bw())+' kg)</span></div>'+
   (b.prs.length?'<div class="col" style="gap:8px"><h3>Records battus</h3>'+b.prs.map(p=>'<p class="ok">'+esc(p[0])+' · '+esc(p[1])+'</p>').join('')+'</div>':'<p class="small mut">Pas de record cette fois. La régularité fait le travail.</p>')+
   '<div class="col" style="gap:8px"><h3>Ressenti</h3><div class="seg" role="group" aria-label="Ressenti de la séance">'+['Épuisé','Fatigué','Correct','Bien','En forme'].map((l,k)=>'<button data-a="feel" data-k="'+(k+1)+'" class="'+(sessions[0]&&sessions[0].feel===k+1?'on':'')+'" style="font-size:12px">'+l+'</button>').join('')+'</div><input data-f="snote" placeholder="Note sur la séance (sommeil, douleur…)" value="'+esc((sessions[0]&&sessions[0].note)||'')+'"></div>'+
@@ -1747,7 +1769,7 @@ document.addEventListener('click',async e=>{
   case 'restAdd':if(A&&A.restEnd){A.restEnd=Math.max(A.restEnd,Date.now())+15000;A.restTotal+=15;doneShown=0;if(ST().beep)armBeep(A.restEnd);tick()}break;
   case 'restSkip':if(A){A.restEnd=0;stopBeep();tick()}break;
   case 'genMenu':openSheet({kind:'gen'});break;
-  case 'gen':generate(b.dataset.k);break;
+  case 'gen':if(b.dataset.k==='combos'){const m=genCombos();closeSheet();go('programmes');toast(m.length?m.length+' programmes créés ou mis à jour.':'Pas assez de machines pour ces programmes.');break}generate(b.dataset.k);break;
   case 'newProg':openSheet({kind:'prog',isNew:true,d:{id:uid(),name:'',items:[]}});break;
   case 'editProg':{const p=S.programs.find(x=>x.id===id);if(p)openSheet({kind:'prog',d:clone(p)});break}
   case 'pAdd':{const x=await pick();if(!x||!sheet)return;sheet.d.items.push(mkItem(exById(x)));renderSheet();break}
@@ -1844,6 +1866,10 @@ window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();wake();pullRemote();cloudSync(false)}else{autoBackup(false);if(cloudOn())cloudSync(true)}});
 
 /* Pas de zoom au double appui ni au pincement (iPhone) */
+let tS=null,lastEnd=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];tS=e.touches.length===1?{x:t.clientX,y:t.clientY,el:e.target}:null},{passive:true});
+document.addEventListener('touchend',e=>{const now=Date.now(),quick=now-lastEnd<400;lastEnd=now;const tg=e.target;if(tg.closest&&tg.closest('input,textarea,select,a[href]'))return;
+  const el=tg.closest&&tg.closest('button,[data-a],summary');const t=e.changedTouches[0];const still=tS&&tS.el===tg&&Math.hypot(t.clientX-tS.x,t.clientY-tS.y)<10;
+  if(el&&still){e.preventDefault();const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))ae.blur();if(!el.disabled)el.click();return}if(quick)e.preventDefault()},{passive:false});
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 /* ---------- Démarrage ---------- */
